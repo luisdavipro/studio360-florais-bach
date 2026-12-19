@@ -1,4 +1,4 @@
-const CACHE_NAME = "studio360-florais-iphone-v2";
+const CACHE_NAME = "studio360-florais-iphone-v3";
 const ASSETS = [
   "./",
   "./index.html",

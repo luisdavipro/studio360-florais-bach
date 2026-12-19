@@ -89,6 +89,51 @@ $('finalizeBtn').addEventListener('click',async()=>{
   localStorage.setItem('studio360_florais_history', JSON.stringify(saved.slice(0, 500)));
  renderPaper(currentRecipe);showPage('final');
 });
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+ const words=String(text||'').split(/\s+/); let line='';
+ for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight;}else line=test;}
+ if(line)ctx.fillText(line,x,y);return y+lineHeight;
+}
+function recipeImageBlob(r){
+ return new Promise((resolve,reject)=>{
+  const width=1200, pad=92, content=width-pad*2, scale=2;
+  const measure=document.createElement('canvas').getContext('2d');
+  let y=190; const lines=[];
+  measure.font='24px Arial'; y+=60;
+  measure.font='bold 30px Arial'; y+=54;
+  measure.font='24px Arial'; y+=105;
+  for(const f of r.florals){measure.font='bold 27px Arial';y+=42;measure.font='23px Arial';const count=Math.max(1,Math.ceil(measure.measureText(f.description||'').width/(content-20)));y+=count*34+24;}
+  if(r.notes){measure.font='23px Arial';y+=60+Math.max(1,Math.ceil(measure.measureText(r.notes).width/(content-20)))*34+20;}
+  y+=190; const height=Math.max(1500,y);
+  const c=document.createElement('canvas');c.width=width*scale;c.height=height*scale;const ctx=c.getContext('2d');ctx.scale(scale,scale);
+  ctx.fillStyle='#fffdf7';ctx.fillRect(0,0,width,height);
+  ctx.fillStyle='#103b28';ctx.fillRect(0,0,width,150);
+  ctx.strokeStyle='#c6a34c';ctx.lineWidth=5;ctx.strokeRect(24,24,width-48, height-48);
+  ctx.fillStyle='#e0c16b';ctx.font='bold 34px Georgia';ctx.fillText('STUDIO 360',pad,75);
+  ctx.fillStyle='#fff5dc';ctx.font='22px Arial';ctx.fillText('TERAPIAS  ·  FLORAIS DE BACH',pad,112);ctx.fillStyle='#e0c16b';ctx.font='72px Georgia';ctx.fillText('☯',width-pad-82,105);
+  y=220;ctx.fillStyle='#96782f';ctx.font='bold 22px Arial';ctx.fillText('RECEITA DE ESSÊNCIAS FLORAIS',pad,y);y+=58;
+  ctx.fillStyle='#20251f';ctx.font='bold 42px Georgia';ctx.fillText('Fórmula individualizada',pad,y);y+=62;
+  ctx.fillStyle='#333';ctx.font='25px Arial';ctx.fillText('Paciente: '+r.patient,pad,y);y+=42;ctx.fillText('Terapeuta: '+r.therapist,pad,y);y+=42;ctx.fillText('Data: '+new Date(r.date).toLocaleDateString('pt-BR'),pad,y);y+=55;
+  ctx.strokeStyle='#c6a34c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(width-pad,y);ctx.stroke();y+=55;
+  ctx.fillStyle='#222';ctx.font='bold 29px Arial';ctx.fillText('Essências selecionadas ('+r.florals.length+'/7)',pad,y);y+=48;
+  for(let i=0;i<r.florals.length;i++){const f=r.florals[i];ctx.fillStyle='#173e2c';ctx.font='bold 27px Arial';ctx.fillText((i+1)+'. '+f.pt,pad,y);ctx.fillStyle='#777';ctx.font='22px Arial';ctx.fillText(f.en,pad+300,y);y+=38;ctx.fillStyle='#555';ctx.font='23px Arial';y=wrapCanvasText(ctx,f.description,pad+12,y,content-24,34);y+=16;ctx.strokeStyle='#e4ddce';ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(width-pad,y);ctx.stroke();y+=22;}
+  if(r.notes){ctx.fillStyle='#333';ctx.font='bold 24px Arial';ctx.fillText('Observações',pad,y);y+=38;ctx.font='23px Arial';y=wrapCanvasText(ctx,r.notes,pad,y,content,34)+22;}
+  y+=15;ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(width-pad,y);ctx.stroke();y+=38;
+  ctx.fillStyle='#777';ctx.font='19px Arial';y=wrapCanvasText(ctx,'A seleção das essências corresponde às associações emocionais tradicionais do sistema de Bach. Este material não constitui diagnóstico nem prescrição médica e não substitui cuidados de saúde.',pad,y,content,28);y+=25;
+  ctx.fillStyle='#96782f';ctx.font='bold 22px Arial';ctx.fillText('STUDIO 360 TERAPIAS',pad,y);
+  c.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível gerar a imagem.')),'image/png');
+ });
+}
+$('imageBtn').addEventListener('click',async()=>{
+ if(!currentRecipe)return;const btn=$('imageBtn');btn.disabled=true;btn.textContent='Gerando imagem...';
+ try{const blob=await recipeImageBlob(currentRecipe);const file=new File([blob],'receita-studio360-florais.png',{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Receita Studio 360 – Florais de Bach'});}
+  else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ }catch(e){if(e.name!=='AbortError')alert('Não foi possível compartilhar a imagem. Tente novamente.');}
+ finally{btn.disabled=false;btn.textContent='Salvar / compartilhar imagem';}
+});
+
 $('copyBtn').addEventListener('click',async()=>{const textToCopy = buildText(currentRecipe);
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -107,7 +152,7 @@ $('copyBtn').addEventListener('click',async()=>{const textToCopy = buildText(cur
   } catch (err) {
     alert('Não foi possível copiar automaticamente. Você pode selecionar o texto da receita e copiar manualmente.');
     return;
-  }$('copyBtn').textContent='Receita copiada ✓';setTimeout(()=>$('copyBtn').textContent='Copiar receita',1800);});
+  }$('copyBtn').textContent='Texto copiado ✓';setTimeout(()=>$('copyBtn').textContent='Copiar texto',1800);});
 $('printBtn').addEventListener('click',()=>window.print());
 $('newRecipeBtn').addEventListener('click',resetRecipe);
 $('historyAfterBtn').addEventListener('click',()=>showPage('history'));
