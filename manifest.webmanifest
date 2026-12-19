@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Studio 360 Florais de Bach",
+  "short_name": "Florais Bach",
+  "description": "Biblioteca dos 38 Florais de Bach e criação local de receitas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080b09",
+  "theme_color": "#0b1710",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

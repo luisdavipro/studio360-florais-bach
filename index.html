@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1710">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Florais Bach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Studio 360 Terapias | Florais de Bach</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="yin">☯</div>
+      <div><div class="brand-name">STUDIO 360</div><div class="brand-sub">TERAPIAS</div><div class="brand-tag">FLORAIS DE BACH</div></div>
+    </div>
+    <div class="side-label">MENU PRINCIPAL</div>
+    <button class="nav active" data-page="home"><span>⌂</span> Visão geral</button>
+    <button class="nav" data-page="catalog"><span>✿</span> 38 Florais</button>
+    <button class="nav" data-page="recipe"><span>＋</span> Nova receita</button>
+    <button class="nav" data-page="history"><span>▤</span> Receitas emitidas</button>
+    <div class="sidebar-bottom">STUDIO 360 TERAPIAS<br><small>Consulta e seleção de essências</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">STUDIO 360 TERAPIAS</div><h1 id="pageTitle">Visão geral</h1></div><div class="status"><i></i> Dados locais neste iPhone</div></header>
+    <section id="homePage" class="page">
+      <div class="welcome panel"><div><div class="eyebrow gold">BEM-VINDO AO SISTEMA</div><h2>Florais de Bach</h2><p>Consulte as 38 essências, pesquise indicações emocionais e monte receitas individualizadas.</p></div><div class="flower-mark">✿</div></div>
+      <div class="stats">
+        <div class="stat panel"><span>ESSÊNCIAS DISPONÍVEIS</span><strong>38</strong><small>Biblioteca completa</small></div>
+        <div class="stat panel"><span>LIMITE POR RECEITA</span><strong>7</strong><small>Essências por fórmula</small></div>
+        <div class="stat panel"><span>RECEITAS EMITIDAS</span><strong id="homeHistoryCount">0</strong><small>Salvas neste iPhone</small></div>
+      </div>
+      <div class="section-head"><div><div class="eyebrow">ACESSO RÁPIDO</div><h3>O que deseja fazer?</h3></div></div>
+      <div class="quick-grid">
+        <button class="quick panel" data-goto="catalog"><b class="quick-icon">✿</b><strong>38 Florais</strong><span>Consultar nomes e descrições das essências.</span><em>Abrir biblioteca →</em></button>
+        <button class="quick panel" data-goto="recipe"><b class="quick-icon">＋</b><strong>Nova receita</strong><span>Pesquisar indicações e selecionar até 7 florais.</span><em>Montar receita →</em></button>
+        <button class="quick panel" data-goto="history"><b class="quick-icon">▤</b><strong>Receitas emitidas</strong><span>Consultar receitas geradas anteriormente.</span><em>Ver histórico →</em></button>
+      </div>
+      <div class="notice">Material de consulta complementar: as descrições representam as associações emocionais tradicionais do sistema de Edward Bach e não constituem diagnóstico ou promessa de tratamento.</div>
+    </section>
+
+    <section id="catalogPage" class="page hidden">
+      <div class="panel toolbar"><div><h3>Biblioteca dos 38 florais</h3><p>Consulte a essência, o grupo emocional e sua descrição tradicional.</p></div><input id="catalogSearch" placeholder="Buscar por nome, grupo ou indicação..."></div>
+      <div class="group-filters" id="groupFilters"></div>
+      <div id="floralGrid" class="floral-grid"></div>
+      <div id="catalogEmpty" class="empty hidden">Nenhum floral encontrado para esta pesquisa.</div>
+    </section>
+
+    <section id="recipePage" class="page hidden">
+      <div class="recipe-layout">
+        <div class="left-col">
+          <div class="panel search-panel">
+            <div class="eyebrow gold">ETAPA 1</div><h3>Pesquisar por indicação</h3>
+            <p>Digite uma palavra ou expressão, por exemplo: medo, indecisão, culpa ou pensamentos repetitivos.</p>
+            <div class="search-line"><input id="indicationSearch" placeholder="Ex.: medo de falar em público"><button id="searchBtn" class="primary">Pesquisar</button></div>
+            <div class="suggestions"><span>Exemplos:</span><button class="chip" data-term="medo">Medo</button><button class="chip" data-term="indecisão">Indecisão</button><button class="chip" data-term="culpa">Culpa</button><button class="chip" data-term="sobrecarga">Sobrecarga</button></div>
+          </div>
+          <div class="panel results-panel"><div class="section-head"><div><div class="eyebrow gold">RESULTADOS</div><h3>Florais relacionados</h3></div><span id="resultCount" class="count">0 encontrados</span></div><div id="searchResults" class="results-list"><div class="empty">Faça uma pesquisa para visualizar os florais relacionados.</div></div></div>
+        </div>
+        <div class="panel selected-panel">
+          <div class="eyebrow gold">ETAPA 2</div><h3>Sua receita</h3>
+          <div class="selection-counter"><strong id="selectedCount">0</strong><span>/ 7 florais selecionados</span></div>
+          <div id="selectedList" class="selected-list"><div class="empty">Os florais escolhidos aparecerão aqui.</div></div>
+          <div class="limit-note">Selecione no máximo 7 essências. A escolha final deve considerar a avaliação individual do terapeuta.</div>
+          <button id="continueBtn" class="primary full" disabled>Continuar para identificação →</button>
+        </div>
+      </div>
+      <div id="patientPanel" class="panel patient-panel hidden">
+        <div class="eyebrow gold">ETAPA 3</div><h3>Identificação da receita</h3>
+        <div class="form-grid"><label>Nome do paciente<input id="patientName" placeholder="Digite o nome do paciente"></label><label>Nome do terapeuta<input id="therapistName" placeholder="Digite o nome do terapeuta"></label></div>
+        <label class="notes-label">Observação (opcional)<textarea id="recipeNotes" rows="2" placeholder="Observações para esta receita..."></textarea></label>
+        <div class="action-row"><button id="backToSelection" class="secondary">← Voltar</button><button id="finalizeBtn" class="primary">Finalizar receita</button></div>
+      </div>
+    </section>
+
+    <section id="finalPage" class="page hidden">
+      <div class="final-actions"><div><div class="eyebrow gold">RECEITA FINALIZADA</div><h3>Pronta para compartilhar</h3><p>Copie o texto abaixo e cole diretamente na conversa do WhatsApp.</p></div><div class="action-row"><button id="copyBtn" class="primary">Copiar receita</button><button id="printBtn" class="secondary">Imprimir</button></div></div>
+      <article id="recipePaper" class="recipe-paper"></article>
+      <div class="action-row"><button id="newRecipeBtn" class="secondary">＋ Nova receita</button><button id="historyAfterBtn" class="primary">Ver receitas emitidas</button></div>
+    </section>
+
+    <section id="historyPage" class="page hidden">
+      <div class="panel toolbar"><div><h3>Receitas emitidas</h3><p>Histórico salvo neste iPhone.</p></div><input id="historySearch" placeholder="Buscar paciente ou terapeuta..."></div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+    <footer>Studio 360 Terapias <span>•</span> Florais de Bach <span>•</span> Sistema local</footer>
+  </main>
+</div>
+<script src="florais.js"></script><script src="app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>
